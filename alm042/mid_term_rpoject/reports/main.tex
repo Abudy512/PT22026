@@ -1,0 +1,1548 @@
+% ======================================================================
+%  VoiceForge -- An Interactive Text-to-Speech Application
+%  Professional Training (YN3012170034), Yunnan University
+%
+%  Compile with pdfLaTeX + BibTeX (see README.md):
+%    pdflatex main
+%    bibtex main
+%    pdflatex main
+%    pdflatex main
+% ======================================================================
+\documentclass[11pt,a4paper]{article}
+
+% ---------- Encoding, fonts, language --------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[english]{babel}
+\usepackage{microtype}
+
+% ---------- Page geometry --------------------------------------------
+\usepackage[a4paper,left=2.6cm,right=2.6cm,top=2.7cm,bottom=2.6cm,
+            headheight=15pt]{geometry}
+\usepackage{setspace}
+\setstretch{1.06}
+
+% ---------- Colour palette (navy / blue / gray) ----------------------
+\usepackage{xcolor}
+\definecolor{navy}{HTML}{0B1B33}
+\definecolor{blue}{HTML}{1F4E79}
+\definecolor{accent}{HTML}{4F8CFF}
+\definecolor{graytext}{HTML}{5B6573}
+\definecolor{lightgray}{HTML}{EEF1F5}
+\definecolor{rulegray}{HTML}{C9D2DD}
+
+% ---------- Headings, headers, footers -------------------------------
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+
+\titleformat{\section}
+  {\normalfont\Large\bfseries\color{navy}}
+  {\thesection}{0.8em}{}
+\titleformat{\subsection}
+  {\normalfont\large\bfseries\color{blue}}
+  {\thesubsection}{0.7em}{}
+\titleformat{\subsubsection}
+  {\normalfont\normalsize\bfseries\color{navy}}
+  {\thesubsubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{18pt}{8pt}
+\titlespacing*{\subsection}{0pt}{13pt}{5pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{graytext}VoiceForge -- Interactive Text-to-Speech Application}
+\fancyhead[R]{\small\color{graytext}YN3012170034}
+\fancyfoot[C]{\small\color{graytext}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{rulegray}\leaders\hrule height \headrulewidth\hfill}}
+\fancypagestyle{plain}{%
+  \fancyhf{}\fancyfoot[C]{\small\color{graytext}\thepage}%
+  \renewcommand{\headrulewidth}{0pt}}
+
+% ---------- Tables, lists, captions, graphics ------------------------
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{longtable}
+\usepackage{enumitem}
+\setlist[itemize]{topsep=3pt,itemsep=2pt,parsep=0pt,leftmargin=1.4em}
+\setlist[enumerate]{topsep=3pt,itemsep=2pt,parsep=0pt,leftmargin=1.6em}
+\usepackage{caption}
+\captionsetup{font=small,labelfont={bf,color=navy},labelsep=period,
+              skip=6pt,justification=centering}
+\usepackage{float}
+
+% ---------- Code listings --------------------------------------------
+\usepackage{listings}
+\lstdefinestyle{pythonstyle}{
+  language=Python,
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{blue}\bfseries,
+  stringstyle=\color{teal!70!black},
+  commentstyle=\color{graytext}\itshape,
+  numberstyle=\tiny\color{graytext},
+  numbers=left,
+  numbersep=8pt,
+  backgroundcolor=\color{lightgray},
+  showstringspaces=false,
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{rulegray},
+  framesep=6pt,
+  xleftmargin=16pt,
+  tabsize=4,
+  captionpos=b,
+  literate={-}{-}1
+}
+\lstdefinestyle{shellstyle}{
+  basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{lightgray},
+  frame=single,
+  rulecolor=\color{rulegray},
+  framesep=6pt,
+  breaklines=true,
+  numbers=none,
+  xleftmargin=6pt,
+  captionpos=b
+}
+
+% ---------- Diagrams --------------------------------------------------
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc,
+                backgrounds,matrix,decorations.pathreplacing}
+
+% ---------- Hyperlinks and citations ---------------------------------
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks,
+            bookmarks=true,
+            bookmarksnumbered=true,
+            pdftitle={VoiceForge: An Interactive Text-to-Speech Application},
+            pdfauthor={Almaqtari Abdulrahman Mohammed Najib},
+            pdfsubject={Professional Training YN3012170034}]{hyperref}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=navy,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+\bibliographystyle{plainnat}
+
+
+% ---------- Optional assets (compile even when missing) --------------
+\graphicspath{{figures/}{screenshots/}{reports/figures/}{reports/screenshots/}}
+
+% The university logo is optional: if the PNG is absent (for example when
+% only the .tex files are uploaded), a neutral typographic rule is used
+% instead, so the title page still compiles and looks intentional.
+\newcommand{\universitylogo}{%
+  \IfFileExists{figures/yunnan-university-logo.png}{%
+    \includegraphics[width=3.0cm]{figures/yunnan-university-logo.png}}{%
+  \IfFileExists{reports/figures/yunnan-university-logo.png}{%
+    \includegraphics[width=3.0cm]{reports/figures/yunnan-university-logo.png}}{%
+  \IfFileExists{yunnan-university-logo.png}{%
+    \includegraphics[width=3.0cm]{yunnan-university-logo.png}}{%
+    \rule{2.8cm}{0.8pt}}}}%
+}
+
+% Screenshots are optional too: a framed note replaces a missing image
+% instead of raising a file-not-found error.
+\newcommand{\screenshot}[1]{%
+  \IfFileExists{screenshots/#1}{%
+    \includegraphics[width=\linewidth]{screenshots/#1}}{%
+  \IfFileExists{reports/screenshots/#1}{%
+    \includegraphics[width=\linewidth]{reports/screenshots/#1}}{%
+  \IfFileExists{#1}{%
+    \includegraphics[width=\linewidth]{#1}}{%
+    \fbox{\parbox[c][0.30\linewidth][c]{0.92\linewidth}{%
+      \centering\small Screenshot \texttt{\detokenize{#1}} was not included
+      in this upload.}}}}}%
+}
+
+% ---------- Title metadata -------------------------------------------
+\newcommand{\reporttitle}{VoiceForge}
+\newcommand{\reportsubtitle}{An Interactive Text-to-Speech Application}
+\newcommand{\studentname}{Almaqtari Abdulrahman Mohammed Najib}
+\newcommand{\studentid}{20243120042}
+\newcommand{\coursename}{Professional Training}
+\newcommand{\coursecode}{YN3012170034}
+\newcommand{\universityname}{Yunnan University}
+\newcommand{\submissiondate}{[Insert submission date]}
+
+\begin{document}
+
+% ======================================================================
+%  TITLE PAGE
+% ======================================================================
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+
+\vspace*{0.2cm}
+
+\universitylogo\\[0.45cm]
+
+{\color{navy}\LARGE\bfseries YUNNAN UNIVERSITY}\\[0.22cm]
+{\color{graytext}\large School of Software Engineering}\\[0.75cm]
+
+{\color{navy}\rule{0.82\linewidth}{0.9pt}}\\[0.45cm]
+
+{\color{blue}\large\bfseries Professional Training}\\[0.18cm]
+{\color{graytext}\normalsize Course Code: YN3012170034}\\[0.45cm]
+
+{\color{navy}\rule{0.82\linewidth}{0.4pt}}\\[1.0cm]
+
+{\color{navy}\fontsize{32}{36}\selectfont\bfseries \reporttitle}\\[0.42cm]
+{\color{blue}\Large\bfseries \reportsubtitle}\\[0.55cm]
+{\color{accent}\rule{0.18\linewidth}{1.2pt}}\\[0.95cm]
+
+{\normalsize A technical report submitted in partial fulfilment of the\\[0.12cm]
+requirements of the Professional Training course}\\[1.1cm]
+
+{\renewcommand{\arraystretch}{1.28}
+\begin{tabular}{@{}r@{\hspace{1.2em}}l@{}}
+{\color{graytext}\bfseries Student Name} & {\large \studentname}\\[0.15cm]
+{\color{graytext}\bfseries Student ID} & {\large \studentid}\\[0.15cm]
+{\color{graytext}\bfseries Submission Date} & {\large \submissiondate}\\
+\end{tabular}}\\[1.05cm]
+
+{\color{navy}\rule{0.82\linewidth}{0.4pt}}\\[0.45cm]
+{\small\color{graytext} Individual project}\\[0.25cm]
+
+\vfill
+{\small\color{graytext} Source repository: local Git branch \texttt{alm042}}
+\vspace{0.35cm}
+
+\end{titlepage}
+
+% ======================================================================
+%  FRONT MATTER
+% ======================================================================
+\pagenumbering{roman}
+% ======================================================================
+%  Abstract
+% ======================================================================
+\phantomsection
+\section*{Abstract}
+\addcontentsline{toc}{section}{Abstract}
+
+Text-to-speech (TTS) systems convert written language into spoken audio and
+are used in accessibility tools, language learning and content production.
+Many convenient TTS services are cloud-based, which requires network access,
+external accounts and the transfer of potentially sensitive text. This
+project, \emph{VoiceForge}, investigates whether a practical, fully local
+TTS application can be built around an open-weight neural model and a small
+student-written web stack.
+
+VoiceForge is implemented in Python and served by the standard-library
+\texttt{http.server}. The primary synthesis engine is \textbf{Kokoro-82M},
+a pretrained 82-million-parameter neural model that produces 24\,kHz
+American-English speech with seven selectable voices and a speed range of
+0.5--2.0. As an experimental counterpart, the project also implements
+\textbf{Tacotron-lite}: a 2.99-million-parameter attention-based
+encoder--decoder model with a location-sensitive attention mechanism, a
+four-layer postnet, a duration predictor and Griffin--Lim waveform
+reconstruction, trained on the LJSpeech dataset at 22.05\,kHz. The two
+engines are integrated behind a single synthesis interface.
+
+The application offers a Speech Studio for short utterances, sentence-aware
+long-text synthesis with background jobs, a Batch Studio with ZIP export, a
+persistent SQLite audio library with search and deletion, document-to-speech
+for PDF and DOCX files, a custom pronunciation dictionary, MP3 export and
+reusable voice presets. All generated audio is recorded automatically in the
+library and survives restarts.
+
+The system was evaluated with 200 Python tests, 100 JavaScript tests and 16
+optional real-model tests, all of which passed; 24 browser checks across six
+pages and four viewport sizes reported no horizontal overflow and no
+uncaught JavaScript exceptions. The report documents the architecture,
+implementation and verification of these features, and is explicit about
+the remaining limitations: no OCR for scanned documents, respelling-based
+pronunciation, in-memory job history, a single background worker and an
+experimental custom model whose speech quality is clearly below that of
+Kokoro.
+
+\vspace{0.4cm}
+\noindent\textbf{Keywords:} text-to-speech, neural speech synthesis,
+Kokoro-82M, Tacotron, Griffin--Lim, Python, web application, SQLite.
+\clearpage
+
+
+\clearpage
+\tableofcontents
+\clearpage
+\listoffigures
+\clearpage
+\listoftables
+
+\clearpage
+\pagenumbering{arabic}
+
+% ======================================================================
+%  BODY (all content is inlined below so that main.tex has no \input
+%  dependencies; only the bibliography and optional images are external)
+% ======================================================================
+% ======================================================================
+%  1. Introduction
+% ======================================================================
+\section{Introduction}
+
+\subsection{Background of Text-to-Speech}
+
+Speech is the most natural human communication channel, and the ability to
+turn written text into intelligible speech has been a goal of speech
+technology for several decades. A text-to-speech (TTS) system takes an
+orthographic string and produces a waveform that a listener can understand.
+A classical TTS pipeline consists of text normalisation, grapheme-to-phoneme
+(G2P) conversion, prosody modelling, acoustic modelling and waveform
+generation. Early systems were concatenative: they spliced recorded
+diphones or words together and therefore sounded intelligible but rigid.
+Statistical parametric systems replaced the recordings with models such as
+hidden Markov models and, later, neural networks, trading some naturalness
+for flexibility.
+
+Modern neural TTS systems learn the mapping from text to acoustic features
+end to end. The Tacotron family \cite{wang2017tacotron,shen2018tacotron2}
+predicts a mel spectrogram from a character or phoneme sequence with an
+attention-based sequence-to-sequence model, and a vocoder converts that
+spectrogram into a waveform. Vocoders range from the classical iterative
+Griffin--Lim algorithm \cite{griffin1984}, which estimates phase from
+magnitude alone, to neural vocoders such as WaveNet
+\cite{vandenoord2016wavenet} and HiFi-GAN \cite{kong2020hifigan}. The
+availability of open-weight models has made it feasible to run neural TTS
+locally on a personal computer.
+
+\subsection{Problem Statement}
+
+Cloud TTS services are convenient but introduce practical constraints: they
+require a network connection, an account and often payment; they send the
+user's text to a third party; and they cannot be inspected or modified. For
+students, researchers and privacy-conscious users, a local application that
+uses an open model is attractive. However, building such an application is
+not only a modelling problem. A usable product must also handle long text,
+documents, batches, storage and playback, and it must remain understandable
+and testable.
+
+The problem addressed by this project is therefore twofold:
+
+\begin{enumerate}
+  \item \textbf{Modelling:} integrate a capable open-weight neural TTS model
+        into a local application, and additionally implement a small
+        Tacotron-style model from scratch in order to understand the
+        architecture rather than only consume it.
+  \item \textbf{Engineering:} wrap the models in an interactive application
+        that accepts realistic inputs (short text, long articles, batches,
+        PDF/DOCX documents), produces playable audio, stores results
+        persistently and exposes controls such as speed, pronunciation and
+        reusable voice settings.
+\end{enumerate}
+
+\subsection{Project Motivation}
+
+Three motivations shaped the design. First, \emph{locality and privacy}: no
+text should leave the machine. Second, \emph{honest comparison}: the project
+should show what a strong pretrained model can do and, separately, what a
+small model trained from scratch on a modest dataset can and cannot do.
+Third, \emph{engineering realism}: a single text box is a demonstration,
+whereas long-text jobs, document input, batch processing and a persistent
+library are what turn a model into an application.
+
+\subsection{Project Objectives}
+
+The objectives of the project are:
+
+\begin{enumerate}
+  \item Build a working, local TTS web application with no cloud dependency
+        at runtime.
+  \item Integrate Kokoro-82M as the primary engine, including voices and
+        speed control.
+  \item Implement and train a Tacotron-lite model with Griffin--Lim
+        reconstruction as an experimental engine.
+  \item Support long-text synthesis with sentence-aware splitting and
+        background jobs.
+  \item Support batch synthesis with progress tracking and ZIP download.
+  \item Extract text from PDF and DOCX documents and synthesise it through
+        the same pipeline.
+  \item Persist every generated recording in SQLite with search, rename and
+        delete operations.
+  \item Provide a pronunciation dictionary, MP3 export and voice presets
+        that work across the generation workflows.
+  \item Validate the system with automated tests and document its
+        limitations accurately.
+\end{enumerate}
+
+\subsection{Project Scope}
+
+The scope is deliberately bounded. The application is an English,
+single-speaker-per-request, single-user local tool. It does not provide
+authentication, multi-user accounts, cloud deployment, streaming synthesis or
+OCR. The pronunciation feature is a text-substitution mechanism rather than a
+phoneme-level lexicon. Background job history is kept in memory, while the
+audio library itself is persistent. These boundaries are stated explicitly
+because they also define what the evaluation can and cannot claim.
+
+\subsection{Report Organisation}
+
+Section~\ref{sec:related} reviews related work on TTS, Tacotron, vocoders and
+Kokoro. Section~\ref{sec:design} presents requirements, architecture,
+database design and the processing workflow.
+Section~\ref{sec:implementation} describes the implementation of every
+feature. Section~\ref{sec:results} reports the testing methodology and the
+verified results. Section~\ref{sec:conclusion} concludes the report and
+outlines future work.
+% ======================================================================
+%  2. Related Work
+% ======================================================================
+\section{Related Work/Literature Review}\label{sec:related}
+
+\subsection{Introduction to Text-to-Speech}
+
+A TTS system converts text into an audio waveform. Conceptually the problem
+decomposes into \emph{what to say} (text normalisation and pronunciation) and
+\emph{how to say it} (prosody and acoustics). Text normalisation expands
+numbers, abbreviations and symbols; G2P maps words to phonemes; prosody
+models stress, duration and intonation; the acoustic model predicts spectral
+features; and the vocoder reconstructs a waveform from those features. The
+quality of a TTS system is usually judged by intelligibility and naturalness,
+but this project did not conduct a listening study and therefore makes no
+perceptual-quality claims beyond qualitative comparison.
+
+\subsection{Traditional and Neural TTS}
+
+Concatenative synthesis \cite{griffin1984} produced intelligible speech by
+joining recorded units, but its database was large and its prosody limited.
+Statistical parametric synthesis reduced storage and allowed voice
+adaptation, at the cost of a characteristic buzzy timbre caused by vocoder
+artefacts. Neural TTS replaced hand-engineered pipelines with learned
+networks: Tacotron \cite{wang2017tacotron} predicts mel spectrograms
+autoregressively from characters, and Tacotron~2 \cite{shen2018tacotron2}
+simplifies the architecture and improves alignment. Neural vocoders such as
+WaveNet \cite{vandenoord2016wavenet} and HiFi-GAN \cite{kong2020hifigan}
+then generate high-fidelity waveforms, closing much of the gap to human
+speech.
+
+\subsection{Deep Learning in Speech Synthesis}
+
+Deep TTS models are sequence-to-sequence networks. An encoder converts the
+input characters or phonemes into a hidden representation; an attention
+mechanism aligns the input with decoder time steps; a decoder predicts
+acoustic frames; and a postnet refines the prediction. Training minimises a
+spectral reconstruction loss, often with an additional stop-token or
+duration objective. The attention mechanism is the critical component: it
+must be monotonic and stable for long utterances. Location-sensitive
+attention \cite{shen2018tacotron2} conditions the attention weights on the
+previous alignment, which encourages monotonicity.
+
+\subsection{Tacotron Architecture}
+
+Tacotron \cite{wang2017tacotron} introduced an end-to-end
+character-to-spectrogram model: a convolutional prenet, a CBHG encoder, a
+location-sensitive attention decoder and a postnet. Tacotron~2
+\cite{shen2018tacotron2} replaced the CBHG encoder with convolutions and a
+bidirectional LSTM, used mel spectrograms as targets and added a stop token.
+VoiceForge's custom model, \emph{Tacotron-lite}, follows this family at a much
+smaller scale: convolutional prenet, bidirectional GRU encoder,
+location-sensitive attention, GRU decoder, a four-layer convolutional
+postnet and an explicit duration predictor that replaces autoregressive
+stopping during inference. Its purpose is educational: to implement and
+train the architecture rather than to compete with a large pretrained model.
+
+\subsection{Neural Vocoders and Griffin--Lim}
+
+A vocoder converts acoustic features into a waveform. Griffin--Lim
+\cite{griffin1984} is an iterative algorithm that alternates between
+magnitude constraints (from the target spectrogram) and time-domain
+consistency, estimating phase without a learned model. It is simple,
+deterministic and dependency-free, but it produces audible artefacts,
+especially at low iteration counts. Learned vocoders such as WaveNet
+\cite{vandenoord2016wavenet} and HiFi-GAN \cite{kong2020hifigan} produce
+substantially more natural audio but require additional models and compute.
+VoiceForge uses Griffin--Lim for its experimental engine (32 iterations by
+default) and relies on Kokoro's integrated vocoder for the primary engine.
+
+\subsection{Kokoro-82M}
+
+Kokoro-82M \cite{kokoro2025,kokororepo} is an open-weight neural TTS model
+released by hexgrad under the Apache-2.0 licence. It has approximately 82
+million parameters and generates 24\,kHz speech. The public interface exposes
+a small set of American-English voices and a speed multiplier. In
+VoiceForge, Kokoro is accessed through the \texttt{kokoro} Python package,
+which wraps the model with a text-processing pipeline based on the
+\emph{misaki} G2P library \cite{misaki2025} and an eSpeak-based fallback for
+out-of-vocabulary words. The model is pretrained: VoiceForge integrates it
+and does not train or fine-tune it.
+
+The choice of Kokoro was driven by four properties: open weights and a
+permissive licence, strong intelligibility for its size, straightforward CPU
+inference through PyTorch, and a simple API that supports per-request voice
+and speed selection. Its limitations are equally relevant: it is English
+only, it offers a fixed voice set, and its prosody cannot be controlled
+beyond the speed factor.
+
+\subsection{Comparison of Relevant Approaches}
+
+Table~\ref{tab:comparison} summarises the approaches considered. The table
+describes the techniques in general terms; the last row refers to the two
+engines actually implemented in this project.
+
+\begin{table}[H]
+\centering
+\caption{Comparison of TTS approaches relevant to the project.}
+\label{tab:comparison}
+\small
+\begin{tabularx}{\linewidth}{@{}l X X X@{}}
+\toprule
+\textbf{Approach} & \textbf{Acoustic model} & \textbf{Waveform} & \textbf{Typical strength / weakness} \\
+\midrule
+Concatenative & recorded units & recorded units & natural fragments; large database, rigid prosody \\
+Parametric & HMM / statistical & vocoder & small footprint; buzzy quality \\
+Tacotron & attention seq2seq & Griffin--Lim or neural & flexible; needs data and careful alignment \\
+Tacotron 2 & attention seq2seq & neural vocoder & high naturalness; larger compute \\
+Kokoro-82M & pretrained neural & integrated & strong naturalness for its size; fixed voices, English \\
+Tacotron-lite (this project) & small attention seq2seq & Griffin--Lim & educational, fully inspectable; robotic quality \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The comparison motivates the dual-engine design: Kokoro provides the usable
+product experience, while Tacotron-lite demonstrates the architecture and its
+difficulty when trained with limited data and compute.
+% ======================================================================
+%  3. System Design and Methodology
+% ======================================================================
+\section{System Design and Methodology}\label{sec:design}
+
+\subsection{System Overview}
+
+VoiceForge is a three-tier local application. A browser-based frontend
+renders pages and sends JSON requests; a Python HTTP server validates those
+requests, performs synthesis and persists results; and a synthesis layer
+wraps two engines behind one interface. Figure~\ref{fig:architecture} shows
+the components and their communication paths. The design deliberately avoids
+external services: the only network access occurs when the Kokoro weights are
+downloaded for the first time, after which the cache is reused.
+
+% System architecture diagram (TikZ). Fixed grid layout: every node is
+% placed at explicit coordinates so no boxes can overlap.
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  x=1cm,y=1cm,
+  box/.style={draw=rulegray,fill=lightgray,rounded corners=3pt,
+              align=center,inner sep=5pt,font=\small,
+              minimum height=1.0cm},
+  srv/.style={draw=blue,fill=blue!8,rounded corners=3pt,
+              align=center,inner sep=5pt,font=\small,
+              minimum height=1.0cm},
+  eng/.style={draw=accent,fill=accent!10,rounded corners=3pt,
+              align=center,inner sep=5pt,font=\small,
+              minimum height=1.0cm},
+  store/.style={draw=navy,fill=navy!8,rounded corners=3pt,
+                align=center,inner sep=5pt,font=\small,
+                minimum height=1.0cm},
+  arr/.style={-{Latex[length=2.2mm]},thick,color=navy},
+  darr/.style={-{Latex[length=2.2mm]},thick,color=graytext,dashed}
+]
+
+% Row 1: browser
+\node[box,minimum width=14.6cm] (browser) at (0,0)
+  {\textbf{Browser} --- HTML5, CSS3, vanilla JavaScript ES modules\\
+   Speech Studio $\cdot$ Batch Studio $\cdot$ Audio Library $\cdot$
+   Documents $\cdot$ Pronunciation $\cdot$ Presets};
+
+% Row 2: HTTP server
+\node[srv,minimum width=14.6cm] (server) at (0,-1.7)
+  {\textbf{Python standard-library HTTP server} ---
+   \texttt{voiceforge/web\_app.py}\\
+   REST endpoints $\cdot$ static assets $\cdot$ audio and MP3 streaming};
+
+% Row 3: services (three columns, 4.2--4.4 cm wide, gaps >= 0.9 cm)
+\node[srv,minimum width=4.2cm] (jobs) at (-5.2,-3.5)
+  {\textbf{JobManager}\\one worker, bounded queue};
+\node[eng,minimum width=4.4cm] (core) at (0,-3.5)
+  {\textbf{VoiceForgeApp}\\central synthesis};
+\node[srv,minimum width=4.2cm] (library) at (5.2,-3.5)
+  {\textbf{Audio Library}\\SQLite + WAV files};
+
+% Row 4: engines
+\node[eng,minimum width=4.2cm] (kokoro) at (-2.6,-5.25)
+  {\textbf{Kokoro-82M}\\pretrained, 24\,kHz, 7 voices};
+\node[eng,minimum width=4.2cm] (custom) at (2.6,-5.25)
+  {\textbf{Tacotron-lite}\\2.99\,M params, 22.05\,kHz};
+
+% Row 5: helper services (their own row, below the engines)
+\node[box,minimum width=4.2cm] (docs) at (-5.2,-6.95)
+  {\textbf{Document reader}\\pypdf / python-docx};
+\node[box,minimum width=4.2cm] (mp3) at (5.2,-6.95)
+  {\textbf{MP3 export}\\lameenc};
+
+% Row 6: runtime storage
+\node[store,minimum width=14.6cm] (storage) at (0,-8.5)
+  {\textbf{Runtime storage} --- \texttt{outputs/} (git-ignored)\\
+   WAV files, \texttt{library.db}, MP3 cache, Hugging Face cache};
+
+% Connections
+\draw[<->,thick,color=navy] (browser) -- (server);
+\draw[arr] (server.south) -- (core.north);
+\draw[arr] (server.south west) -- (jobs.north);
+\draw[arr] (server.south east) -- (library.north);
+\draw[arr] (jobs.east) -- (core.west);
+\draw[arr] (core.east) -- (library.west);
+\draw[arr] (core.south) -- (kokoro.north);
+\draw[arr] (core.south) -- (custom.north);
+\draw[darr] (kokoro.south) -- (storage.north);
+\draw[darr] (custom.south) -- (storage.north);
+\draw[darr] (docs.north) -- (jobs.south);
+\draw[darr] (mp3.north) -- (library.south);
+\draw[darr] (library.east) -- (7.7,-3.5) -- (7.7,-8.5) -- (storage.east);
+
+\end{tikzpicture}
+\caption{System architecture. The browser communicates only over HTTP; all
+synthesis is performed locally. Jobs and documents reuse the same
+synthesis entry point, and every successful result is recorded in the
+SQLite library.}
+\label{fig:architecture}
+\end{figure}
+
+
+\subsection{Functional Requirements}
+
+Table~\ref{tab:functional} lists the functional requirements that are
+implemented and verified. Each row corresponds to a feature described in
+Section~\ref{sec:implementation}.
+
+\begin{table}[H]
+\centering
+\caption{Implemented functional requirements.}
+\label{tab:functional}
+\small
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+\textbf{Requirement} & \textbf{Behaviour} \\
+\midrule
+Short synthesis & Up to 400 characters; Kokoro or custom engine; optional voice, speed, pronunciation, preset \\
+Voice and speed & Seven Kokoro voices; speed 0.5--2.0 for Kokoro only \\
+Long text & Up to 20\,000 characters per item; sentence-aware splitting; background job; joined WAV \\
+Batch & Up to 20 entries; TXT upload (20 files, 1\,MB each, 5\,MB total); per-item status; ZIP \\
+Audio library & Persistent records; search, filters, sorting, pagination; rename; delete; WAV and MP3 \\
+Documents & PDF and DOCX up to 10\,MB; editable extracted text; synthesis through long-text jobs \\
+Pronunciation & CRUD rules; applied before chunking; toggle per request \\
+Presets & Engine/voice/speed presets validated against live engine data \\
+MP3 export & 128/192/320\,kbps on demand; original WAV preserved \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Non-Functional Requirements}
+
+\begin{table}[H]
+\centering
+\caption{Non-functional requirements and how the design addresses them.}
+\label{tab:nonfunctional}
+\small
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+\textbf{Requirement} & \textbf{Design response} \\
+\midrule
+Local operation & No cloud API; models run in-process; server binds to localhost by default \\
+Usability & Six pages with consistent styling; keyboard shortcuts; loading, empty and error states \\
+Reliability & 300 automated tests (200 Python, 100 JavaScript); transactional delete; graceful missing-file handling \\
+Maintainability & One synthesis entry point; separate modules for jobs, library, splitting, joining, documents, MP3, cache \\
+Security & Validated uploads; path containment; parameterised SQL; no tracebacks in responses \\
+Portability & Python 3.11 on Windows/macOS/Linux; CPU or CUDA PyTorch; MP3 encoder bundled via \texttt{lameenc} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{System Architecture}
+
+The architecture follows a strict layering:
+
+\begin{itemize}
+  \item \textbf{Presentation layer:} static HTML, CSS and JavaScript ES
+        modules. Each page is a module that builds its own DOM and uses small
+        API client modules.
+  \item \textbf{HTTP layer:} \texttt{voiceforge/web\_app.py} routes requests,
+        serves static assets and streams audio. It contains no synthesis
+        logic.
+  \item \textbf{Application layer:} \texttt{voiceforge/app\_core.py} owns the
+        model instances, validates text and performs synthesis. Jobs and the
+        library call this layer, so there is only one synthesis path.
+  \item \textbf{Engine layer:} \texttt{kokoro\_backend.py} wraps the Kokoro
+        pipeline; \texttt{tts.py} wraps the custom model and Griffin--Lim.
+  \item \textbf{Persistence layer:} \texttt{library.py} manages SQLite and
+        the library audio folder; files live under \texttt{outputs/}.
+\end{itemize}
+
+\subsection{Backend Design}
+
+The backend uses \texttt{ThreadingHTTPServer} from the Python standard
+library. Each request is handled in a small method that validates input,
+calls the application layer and serialises JSON. Errors raised by the
+application layer carry a human-readable message, a stable machine code and
+an HTTP status. A top-level wrapper catches unexpected exceptions, logs the
+traceback on the server and returns a generic 500 response, so internal
+details never reach the browser.
+
+Concurrency is controlled in two places. \texttt{VoiceForgeApp} holds a lock
+around model inference because the underlying pipelines are not safe for
+concurrent use. \texttt{JobManager} runs a single worker thread over a
+bounded queue, which prevents unbounded resource consumption when several
+jobs are submitted.
+
+\subsection{Frontend Design}
+
+The frontend is intentionally framework-free. \texttt{index.html} defines the
+application shell (sidebar, top bar, page root, toast container). CSS is split
+into design tokens, layout and components. JavaScript is split into API
+clients, pure state/validation helpers, reusable components and page modules.
+This structure keeps each page readable and makes the pure helpers testable
+with Node's built-in test runner without a browser.
+
+\subsection{ML Engine Integration}
+
+Both engines are hidden behind the same method,
+\texttt{VoiceForgeApp.synthesize(text, engine, voice, speed)}. The Kokoro
+backend lazily constructs a \texttt{KPipeline}, caches it and passes the
+selected voice and speed on every call. The custom engine loads a checkpoint
+through \texttt{checkpoint.py}, runs the acoustic model and reconstructs the
+waveform with Griffin--Lim. Engine metadata (installed, loaded, voices,
+language, sample rate, speed range, capabilities) is exposed by
+\texttt{GET /api/engines}, which is the single source of truth for the
+frontend controls.
+
+\subsection{Text Processing and Audio Generation}
+
+Figure~\ref{fig:workflow} shows the processing pipeline. Validation rejects
+empty text, text that is too long for the selected path, and characters the
+custom model cannot encode. When pronunciation is enabled, a single-pass
+substitution replaces matched words with their respellings. Long text is
+split at sentence boundaries into engine-sized chunks; each chunk is
+synthesised independently and the resulting WAV files are joined with short
+silences. The joined file is validated, copied into the library and recorded
+in SQLite.
+
+% Text-to-speech processing workflow (TikZ). Included by system_design.tex.
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  node distance=0.5cm,
+  step/.style={draw=rulegray,fill=lightgray,rounded corners=3pt,
+               align=center,inner sep=5pt,font=\small,minimum width=9.6cm},
+  dec/.style={draw=blue,fill=blue!8,diamond,aspect=2.4,
+              align=center,inner sep=2pt,font=\small},
+  arr/.style={-{Latex[length=2.2mm]},thick,color=navy}
+]
+\node[step] (input) {\textbf{Input text} (typed, uploaded TXT, PDF or DOCX)};
+\node[step,below=of input] (validate)
+  {\textbf{Validation} --- length, characters, engine/voice/speed rules};
+\node[step,below=of validate] (pron)
+  {\textbf{Pronunciation substitution} (optional, single pass)};
+\node[step,below=of pron] (split)
+  {\textbf{Sentence-aware splitting} --- chunks $\leq$ 380 (Kokoro) or $\leq$ 250 (custom)};
+\node[step,below=of split] (synth)
+  {\textbf{Synthesis per chunk} --- Kokoro pipeline or Tacotron-lite + Griffin--Lim};
+\node[step,below=of synth] (join)
+  {\textbf{Join audio} --- sample-rate check, 150\,ms gaps, peak protection, 16-bit PCM};
+\node[step,below=of join] (record)
+  {\textbf{Record in library} --- copy WAV, insert metadata in SQLite};
+\node[step,below=of record] (output)
+  {\textbf{Output} --- playback, WAV download, MP3 export, batch ZIP};
+
+\foreach \a/\b in {input/validate,validate/pron,pron/split,split/synth,
+                   synth/join,join/record,record/output}
+  \draw[arr] (\a) -- (\b);
+\end{tikzpicture}
+\caption{Processing workflow shared by every generation mode. Short-text
+requests stop after validation and synthesis; long-text, batch and document
+requests continue through chunking and joining.}
+\label{fig:workflow}
+\end{figure}
+
+
+\subsection{Database Design}
+
+SQLite stores metadata, not audio. The database is initialised automatically
+on startup, uses Write-Ahead Logging and a schema version stored in
+\texttt{PRAGMA user\_version}. Version 1 introduced the audio table; version 2
+added pronunciation rules and voice presets. Migrations are additive: an
+existing database is upgraded in place and no audio record is modified.
+Figure~\ref{fig:er} shows the three tables. Table~\ref{tab:audio-schema}
+documents the most important audio columns.
+
+% Database ER diagram (TikZ). Included by system_design.tex.
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  entity/.style={draw=navy,fill=navy!5,rounded corners=3pt,
+                 align=left,inner sep=6pt,font=\scriptsize\ttfamily},
+  head/.style={font=\small\bfseries\color{navy}},
+  note/.style={draw=rulegray,dashed,fill=white,rounded corners=2pt,
+               align=center,font=\scriptsize,inner sep=4pt},
+  link/.style={-{Latex[length=2mm]},dashed,color=graytext}
+]
+
+\node[entity] (audio) at (0,0) {
+  \textbf{audio\_records}\\[2pt]
+  \underline{id} TEXT PK\\
+  name TEXT\\
+  original\_text TEXT\\
+  filename TEXT\\
+  source\_filename TEXT (unique)\\
+  engine TEXT\\
+  voice TEXT\\
+  speed REAL\\
+  sample\_rate INTEGER\\
+  duration\_seconds REAL\\
+  file\_size INTEGER\\
+  source\_type TEXT\\
+  job\_id TEXT\\
+  job\_item\_id TEXT\\
+  created\_at TEXT\\
+  updated\_at TEXT
+};
+
+\node[entity] (pron) at (6.4,2.2) {
+  \textbf{pronunciation\_entries}\\[2pt]
+  \underline{id} TEXT PK\\
+  word TEXT (unique, nocase)\\
+  pronunciation TEXT\\
+  description TEXT\\
+  created\_at TEXT\\
+  updated\_at TEXT
+};
+
+\node[entity] (preset) at (6.4,-2.6) {
+  \textbf{voice\_presets}\\[2pt]
+  \underline{id} TEXT PK\\
+  name TEXT (unique, nocase)\\
+  engine TEXT\\
+  voice TEXT\\
+  speed REAL\\
+  description TEXT\\
+  created\_at TEXT\\
+  updated\_at TEXT
+};
+
+\node[note] (jobs) at (0,-5.2) {
+  Jobs are in memory (not a table).\\
+  \texttt{job\_id}/\texttt{job\_item\_id} are
+  stored for traceability only;\\
+  they are not enforced as foreign keys.
+};
+
+\draw[link] (audio.east) -- node[above,font=\scriptsize,color=graytext]{independent} (pron.west);
+\draw[link] (audio.east) -- node[below,font=\scriptsize,color=graytext]{independent} (preset.west);
+\draw[link] (jobs.north) -- (audio.south);
+
+\end{tikzpicture}
+\caption{Database entity--relationship diagram (SQLite schema version 2).
+The three tables are independent; audio rows may carry job identifiers for
+traceability, but job state itself is not persisted in this version.}
+\label{fig:er}
+\end{figure}
+
+
+\begin{table}[H]
+\centering
+\caption{Key columns of \texttt{audio\_records}.}
+\label{tab:audio-schema}
+\small
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+\textbf{Column} & \textbf{Type} & \textbf{Purpose} \\
+\midrule
+\texttt{id} & TEXT PK & Random record identifier \\
+\texttt{name} & TEXT & User-editable display name \\
+\texttt{original\_text} & TEXT & Text that produced the audio \\
+\texttt{filename} & TEXT & Stored WAV name (never user input) \\
+\texttt{source\_filename} & TEXT & Original generated file; unique idempotency key \\
+\texttt{engine}, \texttt{voice}, \texttt{speed} & TEXT/REAL & Generation settings \\
+\texttt{sample\_rate}, \texttt{duration\_seconds} & INTEGER/REAL & Audio properties measured from the file \\
+\texttt{file\_size} & INTEGER & Bytes on disk \\
+\texttt{source\_type} & TEXT & \texttt{studio}, \texttt{long\_text} or \texttt{batch} \\
+\texttt{job\_id}, \texttt{job\_item\_id} & TEXT & Traceability to a background job (not a foreign key) \\
+\texttt{created\_at}, \texttt{updated\_at} & TEXT & ISO-8601 timestamps \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Indices cover the columns used for sorting and filtering
+(\texttt{created\_at}, \texttt{name} case-insensitively, \texttt{engine},
+\texttt{source\_type}). Two unique indices provide idempotency: a generated
+file can be recorded only once, and a job item can produce at most one
+record.
+
+\subsection{Application Workflow}
+
+A typical request proceeds as follows. The user opens a page; the frontend
+loads engine capabilities from \texttt{/api/engines} and builds its controls.
+On generation, the browser sends JSON. The server validates it, applies
+pronunciation rules if enabled, and either synthesises directly (short text)
+or queues a job. The job worker splits long text, synthesises each chunk,
+joins the audio, records the result and updates item status. The browser
+polls the job endpoint, displays progress and finally exposes playback and
+download links. Library pages read records through the REST API, while media
+is streamed from dedicated audio endpoints.
+% ======================================================================
+%  4. Implementation
+% ======================================================================
+\section{Implementation}\label{sec:implementation}
+
+\subsection{Development Environment and Technology Stack}
+
+VoiceForge was developed on Windows 11 with Python 3.11.9 in a virtual
+environment. Table~\ref{tab:stack} summarises the runtime stack and the role
+of each dependency. The application requires no web framework and no
+JavaScript build step; the frontend files are served directly.
+
+\begin{table}[H]
+\centering
+\caption{Technology stack and dependency roles.}
+\label{tab:stack}
+\small
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+\textbf{Layer} & \textbf{Technology} & \textbf{Role} \\
+\midrule
+Language & Python 3.11.9 & Backend, model code, tooling \\
+HTTP server & \texttt{http.server} & Routing, static files, audio streaming \\
+Frontend & HTML5, CSS3, ES modules & Interface, no framework \\
+Database & SQLite (\texttt{sqlite3}) & Audio records, dictionary, presets \\
+Primary TTS & \texttt{kokoro} 0.9.4 + Kokoro-82M & 24\,kHz neural speech \\
+G2P & \texttt{misaki} + eSpeak fallback & Text to phonemes for Kokoro \\
+Custom TTS & PyTorch 2.14.1, torchaudio & Tacotron-lite + Griffin--Lim \\
+Audio I/O & \texttt{soundfile} 0.14.0, NumPy 2.4.6 & WAV read/write, joining \\
+MP3 & \texttt{lameenc} 1.9.0 & MP3 encoding (128/192/320\,kbps) \\
+Documents & \texttt{pypdf} 7.1.0, \texttt{python-docx} 1.2.0 & PDF/DOCX text extraction \\
+Testing & \texttt{pytest} 9.2.0, Node test runner & Automated tests \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The runtime builds on PyTorch \cite{pytorch}, SQLite \cite{sqlite} and the
+Python standard library \cite{python311}. Document parsing uses pypdf
+\cite{pypdf} and python-docx \cite{docx}, MP3 encoding uses the LAME encoder
+through \texttt{lameenc} \cite{lame,lameenc}, and the HTTP behaviour follows
+the semantics defined for HTTP \cite{rfc9110}.
+
+\subsection{Backend Implementation}
+
+The server is created in \texttt{voiceforge/web\_app.py}. A
+\texttt{ThreadingHTTPServer} subclass carries the application instance, the
+job manager and the library, so handlers stay stateless. Every error exposed
+to clients follows one shape:
+
+\begin{lstlisting}[style=pythonstyle,caption={Uniform API error shape used by every endpoint.},label={lst:error}]
+{"ok": false, "error": "<human message>", "code": "<machine code>"}
+\end{lstlisting}
+
+Unexpected exceptions are caught centrally, printed with a traceback on the
+server and converted into a generic 500 JSON response. Validation errors are
+raised as \texttt{AppError} with a code and a status, which lets one handler
+translate them consistently.
+
+The application layer is the single synthesis entry point:
+
+\begin{lstlisting}[style=pythonstyle,caption={Central synthesis dispatch in \texttt{app\_core.py} (abridged).},label={lst:synth}]
+def synthesize(self, text, engine=None, voice=None, speed=None):
+    chosen = self.resolve_engine(engine)
+    cleaned = self.validate_text(text, chosen)
+
+    if chosen == ENGINE_KOKORO:
+        effective_speed = validate_speed(DEFAULT_SPEED if speed is None else speed)
+        backend = self.load_kokoro()
+        with self._lock:
+            backend.save(cleaned, output_path, voice=voice, speed=effective_speed)
+    else:
+        pipeline = self.load()
+        with self._lock:
+            pipeline.save(cleaned, output_path)
+    ...
+\end{lstlisting}
+
+\subsection{Frontend Implementation}
+
+The frontend shell (\texttt{frontend/index.html}) contains a sidebar
+navigation, a top bar, a page root and a toast container. CSS is organised
+into \texttt{style.css} (design tokens and base typography),
+\texttt{layout.css} (application shell, sidebar, responsive rules) and
+\texttt{components.css} (panels, buttons, fields, players, job cards).
+JavaScript is divided into:
+
+\begin{itemize}
+  \item \textbf{API clients:} \texttt{api.js}, \texttt{jobs.js},
+        \texttt{library-api.js}, \texttt{advanced-api.js}.
+  \item \textbf{Pure helpers:} \texttt{validation.js}, \texttt{keyboard.js},
+        \texttt{engine-ui.js}, \texttt{batch-state.js},
+        \texttt{library-state.js}, \texttt{job-format.js},
+        \texttt{advanced-state.js}.
+  \item \textbf{Components:} audio player, job view, notifications,
+        generation extras (preset selector, pronunciation toggle).
+  \item \textbf{Pages:} studio, batch, library, documents, pronunciation,
+        presets, coming-soon.
+\end{itemize}
+
+Keyboard behaviour is centralised. In the short-text composer, Enter
+generates and Shift+Enter inserts a newline; in long-text mode, Enter inserts
+a newline and Ctrl/Cmd+Enter submits. The same \texttt{startGeneration}
+function is called by the button and the shortcut, and a generation gate
+prevents duplicate submissions.
+
+\subsection{Kokoro Integration}
+
+Kokoro is loaded lazily and cached. The backend creates a pipeline for
+American English and calls it once per text chunk:
+
+\begin{lstlisting}[style=pythonstyle,caption={Kokoro synthesis call with per-request voice and speed.},label={lst:kokoro}]
+pipeline = self.load()          # cached KPipeline
+selected_voice = voice or self.voice
+selected_speed = validate_speed(self.speed if speed is None else speed)
+
+for _, _, audio in pipeline(text, voice=selected_voice, speed=selected_speed):
+    chunks.append(audio.detach().cpu().numpy())
+\end{lstlisting}
+
+Because \texttt{KPipeline.\_\_call\_\_} accepts \texttt{speed} per call, a
+new speed does not rebuild the model. The backend validates the value
+(0.5--2.0, numeric, finite) before loading the model, so invalid requests
+fail quickly. Voice identifiers are validated against the seven supported
+voices; the display names are defined in the same module, so the API and the
+user interface cannot disagree.
+
+The integration also handles environments where the default Hugging Face
+cache is not writable: the cache is redirected to \texttt{outputs/hf} and the
+environment is configured to use cached weights without re-validating
+metadata over the network, which otherwise causes long stalls offline.
+
+\subsection{Tacotron-lite Implementation}
+
+Tacotron-lite is implemented in \texttt{voiceforge/model.py} and used through
+\texttt{voiceforge/tts.py}. Its configuration is shown in
+Table~\ref{tab:tacotron}. The model has 2\,997\,410 parameters (3.00\,M),
+counted by instantiating the module and summing parameter tensors.
+
+\begin{table}[H]
+\centering
+\caption{Tacotron-lite configuration (verified from \texttt{ModelConfig}).}
+\label{tab:tacotron}
+\small
+\begin{tabular}{@{}l l@{}}
+\toprule
+\textbf{Component} & \textbf{Value} \\
+\midrule
+Vocabulary size & 38 characters \\
+Mel bands & 80 \\
+Character embedding & 128 \\
+Encoder & 3 convolutional layers + bidirectional GRU (256) \\
+Attention & location-sensitive, 128 dimensions, 32 filters, kernel 31 \\
+Decoder & GRU (256) + mel projection \\
+Postnet & 4 convolutional layers (residual) \\
+Duration predictor & 2-layer MLP on encoder states \\
+Waveform & Griffin--Lim, 32 iterations by default \\
+Sample rate & 22\,050\,Hz, hop 256 (86.13 frames/s) \\
+Training data & LJSpeech \cite{ljspeech} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The encoder applies three width-5 convolutions followed by a bidirectional
+GRU, which gives each character a context-aware representation. The
+location-sensitive attention uses the previous alignment convolved with 32
+filters, encouraging monotonic alignment. During inference the duration
+predictor estimates how many frames each encoder state should occupy, which
+avoids autoregressive stopping and makes synthesis deterministic. The decoder
+produces mel frames; the postnet adds a residual correction; and Griffin--Lim
+converts the final magnitude spectrogram into a waveform. The model is
+trained on LJSpeech with a spectral loss; the dataset is not committed to the
+repository.
+
+\subsection{Speech Studio}
+
+Speech Studio is the default page. It contains a text area, a live character
+counter, engine and voice selectors, a speed slider, a preset selector, a
+pronunciation toggle and example sentences. Generation posts to
+\texttt{/api/generate}. The response contains the audio URL, duration, sample
+rate, engine, voice, speed and the library identifier. The output panel
+displays an inline audio player, a metadata grid and a download link. Errors
+are shown as toasts; empty input is rejected before any request is sent.
+
+\subsection{Long Text Processing}
+
+Long-text mode raises the input limit to 20\,000 characters and submits a
+job of type \texttt{long\_text}. The splitter
+(\texttt{voiceforge/text\_split.py}) splits at sentence boundaries and line
+breaks, protects common abbreviations, initials and decimal numbers, packs
+sentences into chunks, wraps over-long sentences at spaces and hard-splits a
+single oversized word without losing characters. Chunk limits are 380
+characters for Kokoro and 250 for the custom model, both below the
+400-character validation ceiling.
+
+\begin{lstlisting}[style=pythonstyle,caption={Public splitter signature.},label={lst:split}]
+def split_text(text: object, max_chars: int) -> list[str]:
+    """Split text into chunks of at most max_chars characters."""
+\end{lstlisting}
+
+The worker synthesises each chunk, appends 150\,ms of silence and writes a
+single 16-bit PCM file. The original chunk files are removed after joining.
+
+\subsection{Batch Generation}
+
+Batch Studio maintains a list of entries with a name and text. Entries can be
+added, edited and removed, and \texttt{.txt} files can be uploaded. On
+submission the browser validates locally, then posts a \texttt{batch} job.
+The worker processes items sequentially, and each successful item becomes its
+own library record and its own WAV. Failed items retain their error message
+and do not affect successful ones. A completed batch offers individual WAV
+and MP3 links and a ZIP archive with a JSON manifest describing every item.
+The queue accepts at most four active jobs; further submissions receive an
+HTTP 429 response with code \texttt{queue\_full}.
+
+\subsection{Document-to-Speech}
+
+The documents page accepts a PDF or DOCX up to 10\,MB. The browser encodes
+the file as base64 and posts it to \texttt{/api/documents/extract}; the server
+decodes it, validates the extension and size, and extracts text without
+writing the document to disk. PDF extraction uses pypdf page by page; DOCX
+extraction walks the document body in order and reads paragraphs, headings
+and tables (cells joined with a pipe). The extracted text is shown in an
+editable text area with a character counter, then submitted as a long-text
+job. Scanned PDFs contain images rather than text and are rejected with an
+explicit message; OCR is not implemented.
+
+\subsection{Audio Library}
+
+Every successful generation is recorded by \texttt{Library.record}, which
+copies the WAV into \texttt{outputs/library/} and inserts metadata. The copy
+step keeps one storage location for library audio and keeps job archives
+independent. Recording is idempotent: a generated file or job item can never
+be recorded twice, so polling a job cannot duplicate records. The library
+page supports server-side search (name and original text), filtering by
+engine and source, sorting by newest, oldest, name or duration, and
+pagination. Rename changes only the display name. Delete removes the row and
+the WAV in one transaction; if the file cannot be removed, the transaction is
+rolled back.
+
+\subsection{Pronunciation Dictionary}
+
+Rules are stored in SQLite and applied by
+\texttt{voiceforge/pronunciation.py}. Matching is case-insensitive and
+whole-word or whole-phrase: alternatives are sorted by length (longest
+first), surrounded by word-boundary lookarounds, and applied in a single pass,
+so a replacement is never rescanned. Punctuation around a match is preserved
+because it is not consumed. The replacement is a phonetic respelling such as
+\emph{Ab-dool-rah-man}; Kokoro's G2P then phonemises the respelling. This is a
+text-level mechanism, not direct phoneme injection: it changes the model
+input, but does not guarantee a specific pronunciation.
+
+\subsection{Voice Presets}
+
+Presets store a name, engine, voice and speed. Creation and updates are
+validated against the same engine metadata used by the interface: unknown
+engines or voices are rejected, speed must be within 0.5--2.0 for Kokoro, and
+the custom engine stores no voice or speed. Applying a preset only changes the
+controls in Studio, Batch or Documents; it never starts generation.
+
+\subsection{WAV and MP3 Export}
+
+All synthesis writes 16-bit PCM WAV files whose sample rate matches the
+engine. MP3 export converts an existing WAV on demand through \texttt{lameenc}
+(FFmpeg is used only if \texttt{lameenc} is unavailable). Supported bitrates
+are 128, 192 and 320\,kbps; any other value is rejected. Conversions are
+cached under \texttt{outputs/mp3/} keyed by the WAV path, modification time
+and bitrate. The output header is validated before the file is served, and
+the original WAV is never modified. Cache cleanup at startup removes cached
+MP3 files older than seven days and trims the cache to 256\,MB, oldest first;
+only \texttt{*.mp3} files inside the cache directory are eligible.
+
+\subsection{API Implementation}
+
+Table~\ref{tab:api} lists the implemented endpoints. All JSON endpoints share
+the error shape of Listing~\ref{lst:error}; audio and ZIP endpoints stream
+binary data with explicit content types.
+
+\begin{table}[H]
+\centering
+\caption{Implemented HTTP API (grouped by feature).}
+\label{tab:api}
+\scriptsize
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+\textbf{Method} & \textbf{Path} & \textbf{Purpose} \\
+\midrule
+GET & \texttt{/api/engines} & Engine, voice, speed and limit metadata \\
+POST & \texttt{/api/generate}, \texttt{/generate} & Short-text synthesis \\
+GET & \texttt{/audio/\{file\}} & WAV playback and download \\
+\midrule
+POST & \texttt{/api/jobs} & Submit \texttt{long\_text} or \texttt{batch} job \\
+GET & \texttt{/api/jobs/\{id\}} & Job and item status \\
+GET & \texttt{/api/jobs/\{id\}/audio/\{item\}} & Item WAV or MP3 \\
+GET & \texttt{/api/jobs/\{id\}/download} & ZIP (WAV or MP3) \\
+\midrule
+GET & \texttt{/api/library} & Search, filter, sort, paginate \\
+GET/PATCH/DELETE & \texttt{/api/library/\{id\}} & Read, rename, delete \\
+GET & \texttt{/api/library/\{id\}/audio} & Library WAV \\
+GET & \texttt{/api/library/\{id\}/mp3} & MP3 export \\
+\midrule
+POST & \texttt{/api/documents/extract} & PDF/DOCX text extraction \\
+GET/POST & \texttt{/api/pronunciation} & List/search, add rule \\
+PATCH/DELETE & \texttt{/api/pronunciation/\{id\}} & Edit, delete rule \\
+GET/POST & \texttt{/api/presets} & List, create preset \\
+PATCH/DELETE & \texttt{/api/presets/\{id\}} & Edit, delete preset \\
+POST & \texttt{/api/uploads} & TXT upload validation \\
+\bottomrule
+\end{tabularx}
+\end{table}
+% ======================================================================
+%  5. Results and Discussion
+% ======================================================================
+\section{Results and Discussion}\label{sec:results}
+
+\subsection{Testing Methodology}
+
+Testing was organised in four layers. First, Python unit and integration
+tests exercise the backend through both the Python API and the real HTTP
+server. Second, JavaScript unit tests exercise pure frontend logic with
+Node's built-in test runner. Third, a separate suite of real-model tests runs
+against the cached Kokoro weights; it is gated behind an environment variable
+because it needs the model and GPU/CPU time. Fourth, browser checks drive the
+application with headless Microsoft Edge through the Chrome DevTools
+Protocol at several viewport sizes.
+
+All test commands were executed in the project virtual environment. The
+numbers reported below are the actual output of those runs; they are not
+estimates. No listening study, mean opinion score, latency benchmark or
+real-time-factor measurement was performed, and therefore none is reported.
+
+\subsection{Unit and Integration Testing}
+
+The Python suite contains 200 passing tests. Table~\ref{tab:python-tests}
+groups the suites by the area they cover. The integration tests start the real
+HTTP server on an ephemeral port with a temporary SQLite database and a tiny
+synthetic custom-model checkpoint, so they exercise the same code paths as
+the application without requiring the large Kokoro download.
+
+\begin{table}[H]
+\centering
+\caption{Python test suites and coverage areas (200 tests, all passing).}
+\label{tab:python-tests}
+\small
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+\textbf{Suite} & \textbf{What it verifies} \\
+\midrule
+\texttt{test\_generate\_api} & Generation, downloads, validation, unknown engines, traversal \\
+\texttt{test\_api\_v2} & Engine discovery, structured errors, speed rules, 500 handling \\
+\texttt{test\_frontend\_serving} & Static assets, MIME types, favicon, path containment \\
+\texttt{test\_text\_split} & Sentence boundaries, abbreviations, decimals, Unicode, length \\
+\texttt{test\_audio\_join} & Joining, gaps, sample-rate/channel mismatches, clipping \\
+\texttt{test\_jobs\_api} & Jobs, queue limits, partial failures, ZIP safety, uploads \\
+\texttt{test\_library} & Schema, migrations, CRUD, search, sorting, deletion, persistence \\
+\texttt{test\_phase5} & Documents, pronunciation, MP3, presets, integration \\
+\texttt{test\_cache} & MP3 cache age/size cleanup, WAV protection \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The standard run reports:
+
+\begin{lstlisting}[style=shellstyle,caption={Standard Python test run.},label={lst:pytest}]
+$ python -m pytest tests -q -p no:cacheprovider
+200 passed, 16 skipped in 68.66s
+\end{lstlisting}
+
+The 16 skipped tests are the real-model suite. They are skipped only because
+the environment variable that enables them was not set; they are not counted
+as passing in this run. When enabled, the same command reports
+\texttt{16 passed} (Section~\ref{sec:model-testing}).
+
+\subsection{Frontend Testing}
+
+The JavaScript suite contains 100 tests. It covers keyboard resolution
+(Enter, Shift+Enter, Ctrl+Enter, IME composition), text validation and
+counter states, generation-gate behaviour, engine/voice/speed UI rules,
+batch entry state, library query building and formatting, job progress and
+polling decisions, upload validation, document/preset helper validation, and
+the API clients with a mocked \texttt{fetch}.
+
+\begin{lstlisting}[style=shellstyle,caption={JavaScript test run.},label={lst:node}]
+$ node --test frontend/tests
+tests 100, pass 100, fail 0
+\end{lstlisting}
+
+Browser checks were performed with headless Edge at 1440$\times$900,
+1366$\times$768, 768$\times$1024 and 390$\times$844. Six pages were visited at
+each size (24 checks). Every page reported
+\texttt{scrollWidth} equal to \texttt{innerWidth} (no horizontal overflow),
+all six page titles rendered, the mobile sidebar toggle opened the
+navigation, and no uncaught JavaScript exception occurred. During earlier
+functional passes the same setup was used to generate speech, rename and
+delete library records, create pronunciation rules and presets, and follow a
+document through extraction and job completion.
+
+\subsection{Model Testing}\label{sec:model-testing}
+
+The optional suite exercises the real Kokoro model with the cached weights:
+
+\begin{lstlisting}[style=shellstyle,caption={Real-model test run (separate from the standard suite).},label={lst:kokoro-tests}]
+$ $env:VOICEFORGE_TEST_KOKORO="1"
+$ python -m pytest tests/test_kokoro_api.py -q
+16 passed in 77.93s
+\end{lstlisting}
+
+These tests cover: short generation and download; digit handling; unknown
+voice rejection; speed 0.5, 1.0 and 2.0; the duration relationship between
+speeds (0.5$\times$ must be more than 1.5 times longer than 1.0$\times$, and
+2.0$\times$ less than 0.75 times as long); multi-chunk long text with joined
+audio and a ZIP archive; a two-entry batch; library recording and restart
+persistence; MP3 export while the WAV remains valid; document extraction and
+synthesis; and pronunciation. For pronunciation, the test asserts that the
+phoneme string for the original word differs from the phoneme string for the
+respelling, and that the two generated audio files differ. This demonstrates
+that the rule reaches the model input; it does not demonstrate perceptual
+accuracy, which was not measured.
+
+No test measures word error rate, mean opinion score or latency. The custom
+model is exercised by the integration tests with a tiny synthetic checkpoint
+for correctness of the pipeline, not for perceptual quality; its quality
+limitations are qualitative observations of its output.
+
+\subsection{Application Functionality Results}
+
+Table~\ref{tab:acceptance} summarises the acceptance checks performed on the
+final application. Each item was verified either by an automated test or by
+an executed browser/API check.
+
+\begin{table}[H]
+\centering
+\caption{Acceptance checks and their verification.}
+\label{tab:acceptance}
+\small
+\begin{tabularx}{\linewidth}{@{}X l@{}}
+\toprule
+\textbf{Check} & \textbf{Result} \\
+\midrule
+Speech Studio generation, voices, speed, WAV/MP3 & Verified \\
+Keyboard: Enter / Shift+Enter / Ctrl+Enter & Verified (unit tests and browser) \\
+Long text: splitting, joining, job progress, ZIP & Verified \\
+Batch: entries, TXT upload, partial failures, ZIP & Verified \\
+Audio Library: search, filters, sort, pagination, rename, delete & Verified \\
+Library persistence across restart & Verified \\
+PDF and DOCX extraction, editable preview, synthesis & Verified \\
+Pronunciation rule changes phonemes and audio & Verified \\
+Voice presets: validation, persistence, application & Verified \\
+Error handling: JSON shape, no tracebacks & Verified \\
+Upload security: size, type, encoding, traversal & Verified \\
+Mobile layout at 390$\times$844 & Verified (no overflow) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Figures~\ref{fig:studio-shot}--\ref{fig:documents-shot} are screenshots of
+the running application, captured during these verification sessions.
+
+\begin{figure}[H]
+\centering
+\screenshot{studio.png}
+\caption{Speech Studio after generating a sample. The output panel shows the
+engine, voice, speed, duration and sample rate, with playback and download
+controls.}
+\label{fig:studio-shot}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\screenshot{batch.png}
+\caption{Batch Studio with two entries and a completed job. Each item shows
+its status, generated file, inline player and a WAV link; the ZIP download is
+available for the batch.}
+\label{fig:batch-shot}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\screenshot{library.png}
+\caption{Audio Library listing a generated recording with search, filter and
+sort controls. The card provides playback, rename, delete and download
+actions.}
+\label{fig:library-shot}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\screenshot{documents.png}
+\caption{Document to Speech page. A PDF or DOCX can be selected, the
+extracted text is editable, and the interface states the scanned-PDF/OCR
+limitation.}
+\label{fig:documents-shot}
+\end{figure}
+
+\subsection{Discussion}
+
+The results demonstrate that the application implements the intended
+workflows end to end and that the implementations are covered by automated
+tests. Three observations deserve emphasis.
+
+First, the division between engines is meaningful. Kokoro provides the
+usable experience: intelligible speech, multiple voices and per-request
+speed. Tacotron-lite demonstrates the architecture but produces robotic
+speech, which is consistent with its size (3.00\,M parameters versus 82\,M)
+and with Griffin--Lim reconstruction.
+
+Second, the engineering features are not cosmetic. Long text required a
+splitter, a job system and audio joining with consistent sample rates; the
+library required idempotent recording and transactional deletion; documents
+required safe parsing and an editable preview. These are the parts that turn
+a model demonstration into an application, and they are the parts most
+heavily tested.
+
+Third, the evaluation is deliberately modest. The project reports test
+results, not perceptual quality. Claims about naturalness are limited to a
+qualitative comparison, and the report avoids inventing benchmarks.
+
+\subsection{Limitations}
+
+Table~\ref{tab:limitations} lists the verified limitations of the final
+system. These are properties of the implementation, not future plans.
+
+\begin{table}[H]
+\centering
+\caption{Verified limitations of the current implementation.}
+\label{tab:limitations}
+\small
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+\textbf{Area} & \textbf{Limitation} \\
+\midrule
+Documents & No OCR; scanned PDFs are rejected with an explanation \\
+Pronunciation & Respelling-based text substitution, not direct phoneme control \\
+Jobs & Job history is in memory; status and ZIP links vanish on restart \\
+Concurrency & One background worker; long jobs delay later jobs \\
+Security & No authentication; intended for local single-user use \\
+Custom model & Robotic prosody, single speaker, no digits, no speed/voice control \\
+Browser QA & No automated Playwright/Cypress suite; checks were scripted CDP sessions \\
+MP3 cache & Cleanup covers \texttt{outputs/mp3}; job-specific MP3s are not auto-cleaned \\
+Performance & No controlled latency or real-time-factor benchmark \\
+Language & English only \\
+Legacy & \texttt{app\_gradio.py} is retained but is not part of the verified QA \\
+\bottomrule
+\end{tabularx}
+\end{table}
+% ======================================================================
+%  6. Conclusion and Future Work
+% ======================================================================
+\section{Conclusion and Future Work}\label{sec:conclusion}
+
+\subsection{Project Summary}
+
+VoiceForge is a local, interactive text-to-speech application implemented in
+Python. It integrates the pretrained Kokoro-82M model as its primary engine
+and implements Tacotron-lite, a 2.99-million-parameter attention-based model
+with Griffin--Lim reconstruction, as an experimental engine. Around these
+models the project builds a complete application: short-text synthesis with
+voice and speed control, sentence-aware long-text synthesis with background
+jobs, batch processing with ZIP export, a persistent SQLite audio library,
+document-to-speech for PDF and DOCX, a pronunciation dictionary, MP3 export
+and reusable voice presets.
+
+The system is served by the Python standard-library HTTP server and a
+vanilla JavaScript frontend, with no web framework and no build step. Every
+generation path converges on one synthesis entry point, and every successful
+result is recorded in the library. The implementation is covered by 200
+Python tests, 100 JavaScript tests and 16 optional real-model tests, all of
+which passed at the final revision, together with 24 browser checks across
+four viewport sizes.
+
+\subsection{Achievement of Objectives}
+
+\begin{table}[H]
+\centering
+\caption{Objectives and their verified status.}
+\label{tab:objectives}
+\small
+\begin{tabularx}{\linewidth}{@{}l X l@{}}
+\toprule
+\textbf{Objective} & \textbf{Evidence} & \textbf{Status} \\
+\midrule
+Local TTS application & Runs offline after first model download; no cloud calls & Achieved \\
+Kokoro integration & 16 real-model tests; 7 voices; speed 0.5--2.0 & Achieved \\
+Custom model & 2.99\,M-parameter model, trained on LJSpeech; robotic output documented & Achieved (experimental) \\
+Long text & Splitter tests, job tests, joined audio and ZIP verified & Achieved \\
+Batch & Entries, uploads, partial failures, ZIP, queue limit verified & Achieved \\
+Documents & PDF/DOCX extraction, editable preview, synthesis, library record & Achieved \\
+Persistence & SQLite library, restart persistence, transactional delete & Achieved \\
+Dictionary, MP3, presets & CRUD, validation, real phoneme/audio change, MP3 tests & Achieved \\
+Testing and documentation & 300 automated tests, browser checks, README, report, demo plan & Achieved \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Main Contributions}
+
+\begin{itemize}
+  \item A complete, local TTS application that reuses one synthesis path
+        across four generation workflows.
+  \item A sentence-aware splitter and an audio-joining pipeline that make
+        long-form synthesis practical.
+  \item A persistent library with idempotent recording and a deletion
+        strategy that keeps the database consistent with the filesystem.
+  \item A pronunciation mechanism that was verified to change the model's
+        phoneme input, combined with an honest statement of its limits.
+  \item A tested, documented comparison between a strong pretrained model
+        and a small from-scratch model.
+\end{itemize}
+
+\subsection{Current Limitations}
+
+The system has no OCR, so scanned documents cannot be read. Pronunciation is
+implemented as respelling rather than phoneme injection, so accuracy depends
+on the spelling and the engine's G2P. Job history is in memory, which means
+job status and ZIP links do not survive a restart even though the library
+does. One worker processes jobs sequentially and at most four jobs are
+active. There is no authentication, so the application is a single-user local
+tool. The custom model is experimental and clearly less natural than Kokoro.
+Finally, there is no automated end-to-end browser suite and no controlled
+performance benchmark.
+
+\subsection{Future Improvements}
+
+The following are proposals, not implemented features:
+
+\begin{enumerate}
+  \item Persist job history in SQLite so job status and archives survive
+        restarts.
+  \item Add OCR for scanned PDFs, with explicit quality caveats.
+  \item Support a phoneme-level lexicon using the G2P library's phoneme
+        output instead of respelling.
+  \item Extend the custom model to multiple speakers or fine-tune it on more
+        data.
+  \item Add streaming synthesis and job cancellation.
+  \item Introduce an automated Playwright or Cypress end-to-end suite.
+  \item Add optional authentication for deployments beyond localhost.
+  \item Provide a cache-management interface and configurable retention.
+\end{enumerate}
+
+\subsection{Final Remarks}
+
+The project met its objective of building a usable local TTS product around
+an open model while implementing and honestly evaluating a smaller model for
+educational purposes. The engineering work -- validation, splitting, jobs,
+joining, persistence, security and testing -- is what makes the application
+practical, and the report has documented both what the system does and what
+it does not do.
+
+
+% ======================================================================
+%  REFERENCES
+% ======================================================================
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{References}
+\IfFileExists{references.bib}{%
+  \bibliography{references}}{%
+  \IfFileExists{reports/references.bib}{%
+    \bibliography{reports/references}}{%
+    \bibliography{references}}}
+
+\end{document}

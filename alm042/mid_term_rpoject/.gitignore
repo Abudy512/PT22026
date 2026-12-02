@@ -51,3 +51,39 @@ Thumbs.db
 
 # Node.js (frontend tests need none of these)
 node_modules/
+
+# Environment variables (all local variants)
+.env.*
+.envrc
+
+# SQLite side files (WAL/SHM) if a database is ever created outside outputs/
+*.db-wal
+*.db-shm
+*.sqlite-wal
+*.sqlite-shm
+
+# LaTeX build artefacts (the report sources stay tracked)
+*.aux
+*.bbl
+*.blg
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.synctex
+*.toc
+*.out
+*.lof
+*.lot
+
+# Coverage and notebook artefacts
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+
+# Compiler caches (PyTorch Inductor, type checkers)
+torchinductor_*/
+.mypy_cache/
+.ruff_cache/
+
+# Local archive of non-application files (kept on disk, not submitted)
+unnecessary/

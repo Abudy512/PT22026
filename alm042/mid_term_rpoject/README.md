@@ -91,6 +91,32 @@ VoiceForge solves this with its own attention-based acoustic model:
 5. Keep the system testable and safe: parameterised SQL, validated uploads,
    no tracebacks in responses, reproducible automated tests.
 
+## 1.2 Where to start (beginner's map)
+
+If you are new to the project, open the files in this order. Each row answers
+one simple question.
+
+| Question | Open this file |
+|---|---|
+| What starts the application? | `app.py` |
+| Where is the HTTP server and the API? | `voiceforge/web_app.py` |
+| Where is text turned into speech? | `voiceforge/app_core.py` (method `synthesize`) |
+| Where is Kokoro-82M integrated? | `voiceforge/kokoro_backend.py` |
+| Where is the custom Tacotron-lite model? | `voiceforge/model.py` (architecture), `voiceforge/tts.py` (inference), `voiceforge/checkpoint.py` (loading) |
+| Where is the web interface? | `frontend/index.html`, `frontend/css/`, `frontend/js/` |
+| Where are the database tables and queries? | `voiceforge/library.py` |
+| Where are long-text and batch jobs? | `voiceforge/jobs.py` |
+| Where are PDF/DOCX, MP3 and pronunciation handled? | `voiceforge/document_reader.py`, `voiceforge/mp3.py`, `voiceforge/pronunciation.py` |
+| Where are the tests? | `tests/` (Python) and `frontend/tests/` (JavaScript) |
+| Where is the academic report? | `reports/main.tex` |
+| What is generated at runtime? | `outputs/` (ignored by Git) |
+| Where are the model weights? | `checkpoints/` (ignored by Git) |
+| What is archived and not needed to run? | `unnecessary/` (ignored by Git) |
+
+`unnecessary/` contains only local archives: an old Gradio prototype,
+temporary eSpeak extraction folders, pytest temporary data and an empty torch
+cache. Nothing inside it is imported by the application.
+
 ## 2. Features
 
 - **Two speech engines** — pretrained Kokoro-82M for natural speech (default)
@@ -170,56 +196,48 @@ and decoding modes, is documented in
 
 ```
 alm042/
-├── app.py                        # Launch the web application
-├── app_gradio.py                 # Optional Gradio front-end (needs gradio)
-├── requirements.txt
-├── README.md
-├── PROJECT_SUMMARY.md            # Technical summary for report writing
-├── checkpoints/                  # Model weights (git-ignored)
-├── data/                         # LJSpeech dataset (git-ignored)
-├── docs/
-│   ├── api.md                    # Python API reference
-│   ├── architecture.md           # Model and training design
-│   ├── demo-plan.md              # 3-5 minute demonstration script
-│   ├── evaluation.md             # Metrics, results and interpretation
-│   ├── kokoro.md                 # Kokoro integration notes
-│   └── report-outline.md         # Academic report outline and fact sheet
-├── frontend/                     # Static UI: HTML + CSS + ES modules
+├── app.py                        # Entry point: starts the web application
+├── requirements.txt              # Python dependencies
+├── README.md                     # This guide
+├── PROJECT_SUMMARY.md            # Technical summary for the report
+├── .gitignore
+│
+├── voiceforge/                   # Backend package (Python)
+│   ├── app_core.py               # Central synthesis entry point
+│   ├── web_app.py                # HTTP server, API routes, static files
+│   ├── kokoro_backend.py         # Kokoro-82M integration (main engine)
+│   ├── model.py                  # Custom Tacotron-lite architecture
+│   ├── tts.py                    # Custom model inference + Griffin-Lim
+│   ├── checkpoint.py             # Save/load model checkpoints
+│   ├── jobs.py                   # Long-text and batch background jobs
+│   ├── library.py                # SQLite library, dictionary, presets
+│   ├── document_reader.py        # PDF/DOCX text extraction
+│   ├── mp3.py                    # WAV to MP3 export
+│   ├── pronunciation.py          # Pronunciation rules
+│   ├── text_split.py             # Sentence-aware text splitting
+│   ├── audio_join.py             # Join chunk WAVs with silence gaps
+│   └── ...                       # text, audio, dataset, training helpers
+│
+├── frontend/                     # Browser interface (no build step)
 │   ├── index.html                # Application shell
-│   ├── css/                      # style.css, layout.css, components.css
+│   ├── css/                      # style, layout, components
 │   ├── js/
-│   │   ├── app.js                # Bootstrap, navigation, routing
-│   │   ├── api.js                # All HTTP calls
-│   │   ├── state.js              # Store + generation gate
-│   │   ├── validation.js         # Text rules
-│   │   ├── keyboard.js           # Enter / Shift+Enter logic
-│   │   ├── engine-ui.js          # Engine/voice UI rules
-│   │   ├── components/           # notifications.js, audio-player.js
-│   │   └── pages/                # studio.js, coming-soon.js
-│   └── tests/                    # Node unit tests (node --test)
-├── outputs/                      # Generated audio (git-ignored)
-├── scripts/
-│   ├── check_audio.py            # Detect NaN, silence, clipping, buzz
-│   ├── check_text_vocabulary.py  # Verify dataset text is encodable
-│   ├── evaluate.py               # Objective model evaluation
-│   ├── generate.py               # Command-line speech generation
-│   └── train.py                  # Training entry point
-├── tests/                        # Python tests (200), shared conftest
-└── voiceforge/
-    ├── __init__.py               # Public API
-    ├── app_core.py               # Application logic (shared by UIs)
-    ├── architectures.py          # Architecture identifiers
-    ├── audio.py                  # Audio I/O, Mel, Griffin-Lim
-    ├── batching.py               # Padding, collation, length bucketing
-    ├── checkpoint.py             # Save/load and architecture dispatch
-    ├── dataset.py                # LJSpeech loader + Mel cache
-    ├── kokoro_backend.py         # Kokoro-82M pretrained backend
-    ├── model.py                  # Tacotron-lite model
-    ├── model_legacy.py           # Original baseline model (preserved)
-    ├── text.py                   # Normalisation and vocabulary
-    ├── training.py               # Training loop and losses
-    ├── tts.py                    # VoiceForgeTTS inference pipeline
-    └── web_app.py                # HTTP server: API + static assets
+│   │   ├── app.js                # Navigation and bootstrap
+│   │   ├── api.js, jobs.js       # HTTP clients
+│   │   ├── components/           # audio player, job view, notifications
+│   │   └── pages/                # studio, batch, library, documents,
+│   │                             # pronunciation, presets
+│   └── tests/                    # JavaScript tests (node --test)
+│
+├── tests/                        # Python tests (pytest)
+├── scripts/                      # Training and command-line utilities
+├── docs/                         # Architecture, API, training, demo notes
+├── reports/                      # LaTeX report and its screenshots
+│
+├── outputs/                      # Runtime data: WAV/MP3, library.db (ignored)
+├── checkpoints/                  # Model weights (ignored)
+├── data/                         # LJSpeech dataset (ignored)
+└── unnecessary/                  # Local archive: old Gradio, temp caches (ignored)
 ```
 
 ## 5. Installation
@@ -266,8 +284,8 @@ Set `HF_HOME` to control where the cache lives. Details:
 [docs/kokoro.md](docs/kokoro.md).
 
 The web interface (`app.py`) uses only the Python standard library, so no
-extra packages are needed. See [section 10](#10-running-the-application) for
-the optional Gradio front-end.
+extra packages are needed. An older optional Gradio prototype is archived in
+`unnecessary/legacy-gradio/`; it is not required to install or run VoiceForge.
 
 ## 6. Dataset setup
 
@@ -421,9 +439,34 @@ tts.save("Hello, this is Kokoro speaking through VoiceForge.", "out.wav")
 
 ## 10. Running the application
 
+The FastAPI backend loads the selected speech model and serves the HTML, CSS,
+JavaScript and API from one local address. Install the project dependencies
+once, then start the backend:
+
 ```bash
+python -m pip install -r requirements.txt
 python app.py
 ```
+
+Open <http://127.0.0.1:7860> in your browser. Keep the HTML served by FastAPI
+instead of opening `frontend/index.html` directly; the frontend calls the API
+using same-origin URLs such as `/api/generate`.
+
+### One-click start on Windows (no activation needed)
+
+Double-click **`run_voiceforge.bat`** in the project folder. It calls
+`.venv\Scripts\python.exe app.py --open` directly, so you do **not** need to
+activate the virtual environment. The browser opens automatically.
+
+To use a different option, run it from a terminal, for example:
+
+```powershell
+.\run_voiceforge.bat --engine voiceforge
+.\run_voiceforge.bat --port 8000
+```
+
+You can right-click the file and create a desktop shortcut for daily use.
+
 
 Then open <http://127.0.0.1:7860>.
 
@@ -540,20 +583,12 @@ Error codes: `invalid_engine`, `invalid_voice`, `invalid_speed`, `speed_not_supp
 `empty_text`, `text_too_long`, `unsupported_characters`, `bad_request`,
 `audio_not_found`, `checkpoint_missing`, `internal_error`.
 
-### Optional Gradio front-end
+### Archived Gradio prototype
 
-A second front-end is included for the originally planned framework:
-
-```bash
-pip install gradio
-python app_gradio.py
-```
-
-> **Note:** `app_gradio.py` could not be executed in the development
-> environment because Gradio was not installed and the machine had no network
-> access to install it. It uses the same application core as `app.py`, so the
-> model integration is identical, but treat it as untested until you run it.
-> `app.py` is the verified interface.
+An older optional Gradio interface was moved to
+`unnecessary/legacy-gradio/app_gradio.py`. It was never part of the verified
+application, it is not imported by `app.py`, and it is not needed to install,
+run or evaluate VoiceForge. The supported interface is `app.py`.
 
 ## 11. Evaluation
 
@@ -791,7 +826,7 @@ never deleted or rewritten.
    vocoder.
 5. **English, single speaker.** 38-character ASCII vocabulary and no digits.
 6. **CPU inference is slow.** GPU generation takes ~0.4–0.7 s per sentence.
-7. **Gradio front-end untested** (see section 10).
+7. **The archived Gradio prototype** (`unnecessary/legacy-gradio/`) is untested and is not part of the verified application.
 
 ## 14. Future improvements
 

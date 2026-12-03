@@ -85,5 +85,9 @@ torchinductor_*/
 .mypy_cache/
 .ruff_cache/
 
+# Project-local runtime and dependency caches
+/cache/*
+!/cache/.gitignore
+
 # Local archive of non-application files (kept on disk, not submitted)
 unnecessary/

@@ -29,6 +29,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from voiceforge.cache_paths import configure_cache_paths
+
+configure_cache_paths()
+
 from voiceforge.audio import SAMPLE_RATE
 from voiceforge.checkpoint import load_model
 from voiceforge.model import AcousticModel, ModelConfig

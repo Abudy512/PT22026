@@ -111,7 +111,7 @@ def _is_writable(path: Path) -> bool:
         return False
 
 
-def configure_cache(cache_dir: str | Path = "outputs/hf") -> str | None:
+def configure_cache(cache_dir: str | Path = "cache/huggingface") -> str | None:
     """
     Make sure Hugging Face has a writable cache directory.
 
@@ -130,12 +130,10 @@ def configure_cache(cache_dir: str | Path = "outputs/hf") -> str | None:
         # The user made an explicit choice - respect it.
         return os.environ["HF_HOME"]
 
-    default = _default_cache_dir()
-
-    if _is_writable(default):
-        return None
-
-    target = Path(cache_dir).expanduser().resolve()
+    target = Path(cache_dir).expanduser()
+    if not target.is_absolute():
+        target = Path(__file__).resolve().parent.parent / target
+    target = target.resolve()
     target.mkdir(parents=True, exist_ok=True)
 
     os.environ["HF_HOME"] = str(target)

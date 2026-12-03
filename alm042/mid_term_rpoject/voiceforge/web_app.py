@@ -15,8 +15,6 @@ from __future__ import annotations
 
 import base64
 import binascii
-import json
-import traceback
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -48,6 +46,8 @@ from voiceforge.mp3 import (
 )
 from voiceforge.pronunciation import apply_dictionary
 from voiceforge.uploads import validate_uploads
+from voiceforge.http_utils import VoiceForgeHttpMixin
+from voiceforge.http_utils import MAX_BODY_BYTES
 
 #: Static frontend root (``alm042/frontend``).
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
@@ -74,9 +74,6 @@ STATIC_MIME_TYPES = {
 #: Base64 inflates uploads by ~33 %: a 10 MB document needs ~13.4 MB, and
 #: the 5 MB TXT total needs ~6.7 MB. 15 MB leaves headroom for the JSON
 #: wrapper without allowing unbounded bodies.
-MAX_BODY_BYTES = 15 * 1024 * 1024
-
-
 class VoiceForgeServer(ThreadingHTTPServer):
     """HTTP server that carries the application and job manager."""
 
@@ -106,7 +103,7 @@ class VoiceForgeServer(ThreadingHTTPServer):
             self.jobs.stop()
 
 
-class VoiceForgeHandler(BaseHTTPRequestHandler):
+class VoiceForgeHandler(VoiceForgeHttpMixin, BaseHTTPRequestHandler):
     """Handles the interface page, speech generation and audio files."""
 
     server_version = "VoiceForge/1.0"
@@ -117,96 +114,6 @@ class VoiceForgeHandler(BaseHTTPRequestHandler):
     @property
     def app(self) -> VoiceForgeApp:
         return self.server.app  # type: ignore[attr-defined]
-
-    def _send_bytes(
-        self,
-        status: int,
-        body: bytes,
-        content_type: str,
-        extra_headers: dict[str, str] | None = None,
-    ) -> None:
-        self.send_response(status)
-        self.send_header("Content-Type", content_type)
-        self.send_header("Content-Length", str(len(body)))
-        self.send_header("Cache-Control", "no-store")
-
-        for key, value in (extra_headers or {}).items():
-            self.send_header(key, value)
-
-        try:
-            self.end_headers()
-            self.wfile.write(body)
-        except (BrokenPipeError, ConnectionResetError):
-            # The client closed the connection (tab closed, reload...).
-            return
-
-    def _send_json(self, status: int, payload: dict[str, Any]) -> None:
-        body = json.dumps(payload).encode("utf-8")
-        self._send_bytes(status, body, "application/json; charset=utf-8")
-
-    def _send_error_json(
-        self,
-        status: int,
-        message: str,
-        code: str = "bad_request",
-    ) -> None:
-        """
-        One consistent error shape for every API endpoint:
-
-            {"ok": false, "error": "<human message>", "code": "<machine code>"}
-        """
-
-        self._send_json(status, {"ok": False, "error": message, "code": code})
-
-    def _send_app_error(self, error: AppError) -> None:
-        """Send an expected application error with its status and code."""
-
-        self._send_error_json(error.status, error.message, error.code)
-
-    def _log_internal_error(self) -> None:
-        """Print the traceback on the server; never send it to the client."""
-
-        print("[web] internal error:", flush=True)
-        traceback.print_exc()
-
-    def _send_internal_error(self) -> None:
-        try:
-            self._send_error_json(
-                500,
-                "The server could not complete the request. "
-                "Please try again.",
-                "internal_error",
-            )
-        except Exception:  # noqa: BLE001 - client already disconnected
-            pass
-
-    def _read_json_body(self) -> dict[str, Any]:
-        try:
-            length = int(self.headers.get("Content-Length", "0"))
-        except ValueError:
-            raise AppError("Invalid request length.") from None
-
-        if length <= 0:
-            raise AppError("The request was empty.")
-
-        if length > MAX_BODY_BYTES:
-            raise AppError(
-                "The request is too large.",
-                code="request_too_large",
-                status=413,
-            )
-
-        raw = self.rfile.read(length)
-
-        try:
-            payload = json.loads(raw.decode("utf-8"))
-        except (UnicodeDecodeError, json.JSONDecodeError):
-            raise AppError("The request was not valid JSON.") from None
-
-        if not isinstance(payload, dict):
-            raise AppError("The request was not valid JSON.")
-
-        return payload
 
     # ------------------------------------------------------------------
     # GET
